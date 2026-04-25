@@ -1,0 +1,27 @@
+from typing import Optional
+
+from pydantic import EmailStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    app_title: str = 'Сервис поддержки QRКот'
+    description: str = 'Сервис предназначен для поддержки котов'
+    database_url: str = 'sqlite+aiosqlite:///./cat_charity.db '
+    secret: str = 'EXAMPLE_SECRET'
+    type: Optional[str] = None
+    project_id: Optional[str] = None
+    private_key_id: Optional[str] = None
+    private_key: Optional[str] = None
+    client_email: Optional[str] = None
+    client_id: Optional[str] = None
+    auth_uri: Optional[str] = None
+    token_uri: Optional[str] = None
+    auth_provider_x509_cert_url: Optional[str] = None
+    client_x509_cert_url: Optional[str] = None
+    email: Optional[EmailStr] = None
+    spreadsheet_id: Optional[str] = None
+    model_config = SettingsConfigDict(env_file='.env')
+
+
+settings = Settings()
