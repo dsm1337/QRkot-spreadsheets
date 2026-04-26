@@ -1,14 +1,11 @@
 from typing import Optional
 
 
-from sqlalchemy import select, func
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.crud.base import CRUDBase
 from app.models.charity_project import CharityProject
-
-
-CONVERATION_FROM_JULIAN_TO_MILLESECONDS = 86_400_000
 
 
 class CharityCRUD(CRUDBase):
@@ -27,16 +24,12 @@ class CharityCRUD(CRUDBase):
         self,
         session: AsyncSession,
     ) -> list[CharityProject]:
-        project_duration_expression = (
-            (func.julianday(CharityProject.close_date) -
-             func.julianday(CharityProject.create_date)) *
-            CONVERATION_FROM_JULIAN_TO_MILLESECONDS
-        ).label('timedelta')
         return (await session.execute(
             select(
                 CharityProject.name,
                 CharityProject.description,
-                project_duration_expression
+                CharityProject.create_date,
+                CharityProject.close_date
             ).where(
                 CharityProject.fully_invested
             )

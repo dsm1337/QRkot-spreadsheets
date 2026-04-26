@@ -2,23 +2,16 @@ from datetime import datetime
 
 from sqlalchemy import Boolean, Integer, DateTime, CheckConstraint
 from sqlalchemy.orm import (
-    Mapped, mapped_column, declared_attr
+    Mapped, mapped_column, validates
 )
 
-from app.core.db import Base
+from app.core.db import Common
 
 
-class Common(Base):
-    __abstract__ = True
-
-    @declared_attr
-    def __tablename__(cls):
-        return cls.__name__.lower()
-
-    id: Mapped[int] = mapped_column(Integer, primary_key=True)
-
-    def __repr__(self):
-        return f'ID: {self.id}, Таблица: {self.__tablename__}'
+INVESTED_AMOUNT_MESSAGE = (
+    'Сумма инвестирования должна быть от {min_value} до {max_value}. '
+    'Получено значение: {invested_amount}'
+)
 
 
 class InvestmentInfo(Common):
@@ -32,15 +25,19 @@ class InvestmentInfo(Common):
     close_date: Mapped[datetime] = mapped_column(DateTime(), nullable=True)
     __table_args__ = (
         CheckConstraint('full_amount > 0', name='positive_full_amount'),
-        CheckConstraint(
-            'invested_amount >= 0 AND invested_amount <= full_amount',
-            name='valid_invested_amount'
-        ),
-        CheckConstraint(
-            'NOT fully_invested OR close_date IS NOT NULL',
-            name='not_fully_invested_or_closed'
-        ),
     )
+
+    @validates('invested_amount')
+    def validate_investe_amount(self, key, value):
+        if not (0 <= value <= self.full_amount):
+            raise ValueError(
+                INVESTED_AMOUNT_MESSAGE.format(
+                    min_value=0,
+                    max_value=self.full_amount,
+                    invested_amount=value
+                )
+            )
+        return value
 
     def __repr__(self):
         super_repr = super.__repr__()
@@ -53,8 +50,6 @@ class InvestmentInfo(Common):
         )
 
     def close(self):
-        if (
-            self.invested_amount >= self.full_amount
-        ):
+        if self.invested_amount >= self.full_amount:
             self.fully_invested = True
             self.close_date = datetime.now()
