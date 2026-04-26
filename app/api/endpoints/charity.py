@@ -52,6 +52,7 @@ async def create_new_charity_project(
     )
     project = await charity_crud.create(charity_project, session)
     session.add_all(invest(project, availible_dontaions))
+    project.close()
     await session.commit()
     return project
 

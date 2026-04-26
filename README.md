@@ -1,4 +1,4 @@
-# cat-charity-2
+# QRkot-spreadsheets
 
 Сервис для управления благотворительными проектами и пожертвованиями с автоматическим распределением средств.
 
@@ -23,8 +23,8 @@
 ### 1. Клонирование репозитория
 
 ```bash
-git clone https://github.com/dsm1337/cat-charity-2.git
-cd cat-charity-2
+git clone https://github.com/dsm1337/QRkot-spreadsheets.git
+cd QRkot-spreadsheets
 ```
 
 ### 2. Создание виртуального окружения c установкой зависимостей
@@ -101,6 +101,8 @@ app/
 * POST /charity_project/ — создать новый проект (с автоматическим инвестированием)
 * PATCH /charity_project/{charity_project_id} — частично обновить проект
 * DELETE /charity_project/{charity_project_id} — удалить проект
+### Google
+* GET /google/ — сформировать отчет в Google sheets
 ### Donations
 * GET /donation/ — получить список всех пожертвований
 * POST /donation/ — создать пожертвование (с автоматическим распределением)

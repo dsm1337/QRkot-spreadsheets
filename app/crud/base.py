@@ -57,6 +57,7 @@ class CRUDBase:
         db_obj,
         obj_in,
         session: AsyncSession,
+        commit_on_db=False
     ):
         update_data = obj_in.dict(exclude_unset=True)
 
@@ -64,8 +65,8 @@ class CRUDBase:
             if field in update_data:
                 setattr(db_obj, field, update_data[field])
         session.add(db_obj)
-        await session.commit()
-        await session.refresh(db_obj)
+        if commit_on_db:
+            await session.commit()
         return db_obj
 
     async def remove(

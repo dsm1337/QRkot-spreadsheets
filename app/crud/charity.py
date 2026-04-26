@@ -39,7 +39,7 @@ class CharityCRUD(CRUDBase):
                 project_duration_expression
             ).where(
                 CharityProject.fully_invested
-            ).order_by(project_duration_expression)
+            )
         )).mappings().all()
 
 
